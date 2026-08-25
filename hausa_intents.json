@@ -1,0 +1,34 @@
+{
+  "intents": [
+    {
+      "tag": "greeting",
+      "patterns": ["sannu", "barka", "barka da zuwa", "ina kwana", "ina wuni", "hello", "hi"],
+      "responses": ["Barka da zuwa! Ta yaya zan iya taimaka muku a yau?"]
+    },
+    {
+      "tag": "order_tracking",
+      "patterns": ["ina odata", "bincika oda", "duba status din oda", "track order", "lambar oda", "bayanin isarwa"],
+      "responses": ["Zan iya taimaka muku wajen bin sawun odarku. Da fatan za a rubuta lambar oda (Order ID)."]
+    },
+    {
+      "tag": "product_inquiry",
+      "patterns": ["ina son ganin kaya", "kayayyaki", "nawane farashin", "kuna da wannan", "kayan shago", "bincika kaya"],
+      "responses": ["Muna da nau'o'in kaya daban-daban kamar wayoyi, tufafi, da kayan lantarki. Za ka iya zaɓa daga menu."]
+    },
+    {
+      "tag": "payment_verification",
+      "patterns": ["tabbatar da biyan kudi", "na tura kudi", "payment verification", "rasit din biya", "tsarin biya", "bank transfer"],
+      "responses": ["Muna amfani da hanyoyin biya daban-daban kamar bank transfer da katin banki. Da fatan za a aiko da rasit don tabbatarwa."]
+    },
+    {
+      "tag": "return_policy",
+      "patterns": ["kayana ya lalace", "kaya ya karye", "maida kaya", "return policy", "sauya kaya", "korafi kan kaya", "damaged product"],
+      "responses": ["Muna da tsarin maida kaya a cikin kwana 7 idan sun lalace ko sun karye. Tuntube mu da hoton kayan."]
+    },
+    {
+      "tag": "account_registration",
+      "patterns": ["bude account", "yi ragista", "create account", "sign up", "yi rijista", "sabon asabu"],
+      "responses": ["Zaka iya bude asabu cikin sauki ta hanyar shigar da sunanka, lambar waya, da adireshin el-amanki."]
+    }
+  ]
+}
