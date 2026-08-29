@@ -1,0 +1,379 @@
+<!DOCTYPE html>
+<html lang="ha">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Mataimakin Shago - Delivery & Customer Support</title>
+  <style>
+    :root {
+      --primary: #008069;
+      --primary-dark: #006653;
+      --bg: #efeae2;
+      --chat-bg: #ffffff;
+      --user-bubble: #d9fdd3;
+    }
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background-color: #f0f2f5;
+      margin: 0;
+      padding: 16px;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 95vh;
+    }
+    .chat-container {
+      width: 100%;
+      max-width: 500px;
+      height: 720px;
+      background: var(--chat-bg);
+      border-radius: 16px;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.15);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+    .chat-header {
+      background: var(--primary);
+      color: white;
+      padding: 16px;
+      text-align: center;
+    }
+    .chat-header h3 { margin: 0; font-size: 18px; }
+    .chat-header p { margin: 4px 0 0; font-size: 12px; opacity: 0.9; }
+    
+    .chat-box {
+      flex: 1;
+      padding: 16px;
+      background-color: var(--bg);
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .message {
+      max-width: 85%;
+      padding: 10px 14px;
+      border-radius: 12px;
+      font-size: 14px;
+      line-height: 1.45;
+      word-wrap: break-word;
+    }
+    .user-msg {
+      align-self: flex-end;
+      background-color: var(--user-bubble);
+      color: #111;
+      border-top-right-radius: 2px;
+    }
+    .bot-msg {
+      align-self: flex-start;
+      background-color: #ffffff;
+      color: #111;
+      border-top-left-radius: 2px;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.08);
+    }
+
+    .product-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin-top: 10px;
+    }
+    .product-item {
+      background: #fdfdfd;
+      border: 1px solid #ddd;
+      border-radius: 8px;
+      padding: 10px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .product-info { font-size: 13px; }
+    .product-price { font-weight: bold; color: var(--primary-dark); }
+    .add-btn {
+      background: var(--primary);
+      color: white;
+      border: none;
+      padding: 6px 12px;
+      border-radius: 6px;
+      cursor: pointer;
+      font-size: 12px;
+    }
+
+    .category-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+      margin-top: 10px;
+    }
+    .chip-btn {
+      background: #ffffff;
+      border: 1.5px solid var(--primary);
+      color: var(--primary);
+      padding: 8px 10px;
+      border-radius: 20px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      text-align: center;
+    }
+    .chip-btn:hover { background: var(--primary); color: white; }
+
+    .address-card {
+      background: #fdfdfd;
+      border: 1.5px solid var(--primary);
+      border-radius: 10px;
+      padding: 12px;
+      margin-top: 8px;
+    }
+    .address-card input {
+      width: 90%;
+      padding: 8px;
+      margin-top: 6px;
+      margin-bottom: 8px;
+      border: 1px solid #ccc;
+      border-radius: 6px;
+      font-size: 13px;
+    }
+
+    .btn-checkout {
+      background: #25d366;
+      color: white;
+      border: none;
+      padding: 10px;
+      border-radius: 8px;
+      font-weight: bold;
+      width: 100%;
+      cursor: pointer;
+    }
+
+    .input-area {
+      padding: 12px;
+      background: #f0f0f0;
+      display: flex;
+      gap: 8px;
+    }
+    input[type="text"] {
+      flex: 1;
+      padding: 12px 16px;
+      border: 1px solid #ccc;
+      border-radius: 24px;
+      outline: none;
+      font-size: 14px;
+    }
+    button.send-btn {
+      padding: 12px 20px;
+      background: var(--primary);
+      color: white;
+      border: none;
+      border-radius: 24px;
+      font-weight: bold;
+      cursor: pointer;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="chat-container">
+    <div class="chat-header">
+      <h3>Mataimakin Shago</h3>
+      <p>Delivery & Customer Support Ready</p>
+    </div>
+
+    <div class="chat-box" id="chat-box">
+      <div class="message bot-msg">
+        Sannu! Barka da zuwa shagonmu. <b>Menene sunanka?</b> (What is your name?)
+      </div>
+    </div>
+
+    <div class="input-area" id="input-container">
+      <input type="text" id="user-input" placeholder="Rubuta sunanka a nan..." onkeypress="if(event.key==='Enter') handleInput()">
+      <button class="send-btn" onclick="handleInput()">Tura</button>
+    </div>
+  </div>
+
+  <script>
+    let step = 1;
+    let userName = "";
+    let cart = [];
+    let lastPlacedOrderId = "";
+
+    function handleInput() {
+      const input = document.getElementById("user-input");
+      const text = input.value.trim();
+      if (!text) return;
+
+      if (step === 1) {
+        userName = text;
+        appendUserMessage(userName);
+        input.value = "";
+        step = 2;
+        showCategoryMenu();
+        input.placeholder = "Rubuta sakonka ko tambaya...";
+      } else {
+        appendUserMessage(text);
+        input.value = "";
+        sendToApi(text);
+      }
+    }
+
+    function appendUserMessage(msg) {
+      const chatBox = document.getElementById("chat-box");
+      const div = document.createElement("div");
+      div.className = "message user-msg";
+      div.innerText = msg;
+      chatBox.appendChild(div);
+      chatBox.scrollTop = chatBox.scrollHeight;
+    }
+
+    function appendBotMessage(htmlContent) {
+      const chatBox = document.getElementById("chat-box");
+      const div = document.createElement("div");
+      div.className = "message bot-msg";
+      div.innerHTML = htmlContent;
+      chatBox.appendChild(div);
+      chatBox.scrollTop = chatBox.scrollHeight;
+    }
+
+    function showCategoryMenu() {
+      setTimeout(() => {
+        const menuHtml = `
+          Sannu <b>${userName}</b>! Zabi nau'in kayan da kake bukata ko ka duba tsarinmu:
+          <div class="category-grid">
+            <button class="chip-btn" onclick="selectCategory('Phones / Wayoyi', 'phones')">📱 Wayoyi</button>
+            <button class="chip-btn" onclick="selectCategory('Electronics', 'electronics')">🎧 Electronics</button>
+            <button class="chip-btn" onclick="selectCategory('Men Fashion', 'men_fashion')">👨 Men's Fashion</button>
+            <button class="chip-btn" onclick="selectCategory('Women Fashion', 'women_fashion')">👩 Women's Fashion</button>
+            <button class="chip-btn" onclick="selectCategory('Return Policy', 'lalace maida')">⚠️ Maida Kaya (Returns)</button>
+          </div>
+        `;
+        appendBotMessage(menuHtml);
+      }, 300);
+    }
+
+    function selectCategory(label, key) {
+      appendUserMessage(label);
+      sendToApi(key);
+    }
+
+    async function sendToApi(text) {
+      try {
+        const res = await fetch("http://127.0.0.1:8000/api/chat", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ message: text, user_name: userName })
+        });
+        const data = await res.json();
+
+        appendBotMessage(data.reply);
+
+        if (data.action === "SHOW_PRODUCTS" && data.catalog) {
+          renderProducts(data.catalog);
+        } else {
+          showNextOptions();
+        }
+
+      } catch (err) {
+        appendBotMessage("<span style='color:red;'>Kuskure: An samu matsala wajen haɗawa da uwar garke.</span>");
+      }
+    }
+
+    function renderProducts(products) {
+      let listHtml = `<div class="product-list">`;
+      products.forEach((p) => {
+        listHtml += `
+          <div class="product-item">
+            <div class="product-info">
+              <b>${p.name}</b><br/>
+              <span class="product-price">₦${p.price.toLocaleString()}</span>
+            </div>
+            <button class="add-btn" onclick="addToCart('${p.name}', ${p.price})">+ Siya</button>
+          </div>
+        `;
+      });
+      listHtml += `</div>`;
+      appendBotMessage(listHtml);
+    }
+
+    function addToCart(name, price) {
+      cart.push({ name, price });
+      const total = cart.reduce((sum, item) => sum + item.price, 0);
+      
+      const cartHtml = `
+        ✅ An sanya <b>${name}</b> a kwandon sayayya!<br/>
+        🛒 Jimillar kaya: <b>${cart.length}</b> | Suma: <b>₦${total.toLocaleString()}</b>
+      `;
+      appendBotMessage(cartHtml);
+      showNextOptions();
+    }
+
+    function showNextOptions() {
+      setTimeout(() => {
+        let optionsHtml = `Shin akwai wani abin da kake bukata kuma?`;
+        optionsHtml += `
+          <div class="category-grid" style="margin-top:8px;">
+            <button class="chip-btn" onclick="showCategoryMenu()">🛍️ Sake duba Kayan Shago</button>
+          </div>
+        `;
+        if (cart.length > 0) {
+          optionsHtml += `
+            <div class="address-card">
+              <b>📍 Shigar da Wurin Isar da Kaya (Delivery Details):</b><br/>
+              <input type="text" id="cust-city" placeholder="Birni (e.g. Maiduguri, Kano, Abuja)" /><br/>
+              <input type="text" id="cust-address" placeholder="Cikakken Adireshi (Street Address)" /><br/>
+              <button class="btn-checkout" onclick="submitOrder()">💳 Kammala Sayayya (Checkout)</button>
+            </div>
+          `;
+        }
+        if (lastPlacedOrderId) {
+          optionsHtml += `
+            <div class="category-grid" style="margin-top:8px;">
+              <button class="chip-btn" onclick="trackLastOrder()">📦 Duba Matsayin Odata (#${lastPlacedOrderId})</button>
+            </div>
+          `;
+        }
+        appendBotMessage(optionsHtml);
+      }, 400);
+    }
+
+    async function submitOrder() {
+      const cityInput = document.getElementById("cust-city").value.trim();
+      const addrInput = document.getElementById("cust-address").value.trim();
+
+      if (!cityInput || !addrInput) {
+        alert("Da fatan za a cika birni da adireshi kafin a ci gaba!");
+        return;
+      }
+
+      try {
+        const res = await fetch("http://127.0.0.1:8000/api/checkout", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            user_name: userName,
+            city: cityInput,
+            address: addrInput,
+            items: cart
+          })
+        });
+        const data = await res.json();
+        lastPlacedOrderId = data.order_id;
+        cart = []; // Reset cart
+
+        appendBotMessage(data.reply);
+        showNextOptions();
+      } catch (err) {
+        appendBotMessage("<span style='color:red;'>Kuskure wajen kammala oda.</span>");
+      }
+    }
+
+    function trackLastOrder() {
+      if (lastPlacedOrderId) {
+        appendUserMessage(`Track #${lastPlacedOrderId}`);
+        sendToApi(`Track #${lastPlacedOrderId}`);
+      }
+    }
+  </script>
+
+</body>
+</html>
