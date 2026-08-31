@@ -15,6 +15,7 @@ app = FastAPI(
     description="Intent classification trained on Order Tracking, Product Inquiry, Payment Verification, Return Policies, and Account Registration."
 )
 
+# Enable CORS for frontend requests
 app.add_middleware(
     CORSMiddleware,
     allow_origins=["*"],
@@ -26,6 +27,7 @@ app.add_middleware(
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 JSON_PATH = os.path.join(BASE_DIR, "hausa_intents.json")
 
+# Load intents dataset
 with open(JSON_PATH, "r", encoding="utf-8") as file:
     data = json.load(file)
 
@@ -227,7 +229,6 @@ def get_bot_response(query: UserQuery):
     if max_score >= 0.18:
         matched_tag = tags[max_sim_idx]
 
-        # Explicit category logic
         if matched_tag == "return_policy":
             return {
                 "reply": (

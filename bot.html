@@ -4,6 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Mataimakin Shago - Delivery & Customer Support</title>
+
   <style>
     :root {
       --primary: #008069;
@@ -37,8 +38,24 @@
       background: var(--primary);
       color: white;
       padding: 16px;
+      position: relative;
       text-align: center;
     }
+    
+    .back-btn {
+      position: absolute;
+      left: 12px;
+      top: 50%;
+      transform: translateY(-50%);
+      background: transparent;
+      border: none;
+      color: white;
+      font-size: 14px;
+      cursor: pointer;
+      text-decoration: none;
+      font-weight: bold;
+    }
+
     .chat-header h3 { margin: 0; font-size: 18px; }
     .chat-header p { margin: 4px 0 0; font-size: 12px; opacity: 0.9; }
     
@@ -176,6 +193,7 @@
 
   <div class="chat-container">
     <div class="chat-header">
+      <a href="index.html" class="back-btn">Back</a>
       <h3>Mataimakin Shago</h3>
       <p>Delivery & Customer Support Ready</p>
     </div>
@@ -197,6 +215,14 @@
     let userName = "";
     let cart = [];
     let lastPlacedOrderId = "";
+
+    function formatMarkdown(text) {
+      if (!text) return "";
+      return text
+        .replace(/\*\*(.*?)\*\*/g, '<b>$1</b>')
+        .replace(/`(.*?)`/g, '<code>$1</code>')
+        .replace(/\n/g, '<br/>');
+    }
 
     function handleInput() {
       const input = document.getElementById("user-input");
@@ -265,7 +291,7 @@
         });
         const data = await res.json();
 
-        appendBotMessage(data.reply);
+        appendBotMessage(formatMarkdown(data.reply));
 
         if (data.action === "SHOW_PRODUCTS" && data.catalog) {
           renderProducts(data.catalog);
@@ -358,9 +384,9 @@
         });
         const data = await res.json();
         lastPlacedOrderId = data.order_id;
-        cart = []; // Reset cart
+        cart = [];
 
-        appendBotMessage(data.reply);
+        appendBotMessage(formatMarkdown(data.reply));
         showNextOptions();
       } catch (err) {
         appendBotMessage("<span style='color:red;'>Kuskure wajen kammala oda.</span>");
